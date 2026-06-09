@@ -1,0 +1,188 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{font-family:Arial,sans-serif;padding:14px;background:transparent;color:#333}
+.gtitle{font-size:15px;font-weight:bold;color:#1F3864;margin-bottom:2px}
+.gsub{font-size:10.5px;color:#888;margin-bottom:12px}
+.scroll{overflow-x:auto;padding-bottom:6px}
+#g{position:relative;width:810px}
+.phase-hdr{display:flex;align-items:center;height:27px;padding-left:10px;margin-top:5px;font-size:10.5px;font-weight:bold;color:white;border-left:5px solid rgba(255,255,255,0.3)}
+.row{display:flex;align-items:center;height:36px;border-bottom:1px solid #f0f0f0;transition:background .1s}
+.row:hover{background:rgba(46,117,182,0.04)}
+.lbl{width:240px;flex-shrink:0;padding:0 6px 0 10px;font-size:10.5px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.lbl.key{font-weight:bold;color:#1F3864}
+.tl{flex:1;position:relative;height:36px}
+.bar{position:absolute;height:20px;top:8px;border-radius:3px;font-size:8.5px;color:rgba(255,255,255,.92);display:flex;align-items:center;padding:0 5px;white-space:nowrap;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15);cursor:default;transition:filter .12s,box-shadow .12s}
+.bar:hover{filter:brightness(1.18);box-shadow:0 2px 7px rgba(0,0,0,.25);z-index:10}
+.bar.key{border:2px solid rgba(255,255,180,.6)}
+.hdrow{display:flex;border-bottom:2px solid #1F3864}
+.hdlbl{width:240px;flex-shrink:0;font-size:9px;color:#aaa;font-weight:bold;text-transform:uppercase;letter-spacing:.5px;padding:3px 6px 3px 10px;align-self:flex-end}
+.wkrow{display:flex}
+.wk{text-align:center;font-size:9px;color:white;font-weight:bold;padding:3px;flex-shrink:0}
+.drow{display:flex}
+.dc{width:52px;flex-shrink:0;text-align:center;font-size:9px;color:#777;padding:2px;border-right:1px solid #e8e8e8}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:7px 10px;background:#f8f9fb;border-radius:4px;border:1px solid #e4e8ed;font-size:9.5px;color:#555}
+.li{display:flex;align-items:center;gap:4px}
+.lc{width:13px;height:10px;border-radius:2px;flex-shrink:0}
+</style>
+<h2 class="sr-only">Gráfico de Gantt — Plano de Discovery NovaTech AI Assistant, 2 semanas com 16 atividades no modelo AI First</h2>
+<div class="wrap">
+  <div class="gtitle">Cronograma de Discovery — NovaTech AI Assistant</div>
+  <div class="gsub">2 semanas · 16 atividades · Modelo AI First &nbsp;·&nbsp; ★ = entregável-chave &nbsp;·&nbsp; ⟶ = dependência no caminho crítico</div>
+  <div class="scroll">
+    <div id="g">
+      <div class="hdrow">
+        <div class="hdlbl">Atividade</div>
+        <div style="flex:1">
+          <div class="wkrow">
+            <div class="wk" style="width:50px;background:#c55a11;font-size:8px">PRÉ-REQ</div>
+            <div class="wk" style="width:260px;background:#1F3864">SEMANA 1 — INTENT (Agentes de IA)</div>
+            <div class="wk" style="width:260px;background:#2e75b6">SEMANA 2 — DISCOVERY HUMANO</div>
+          </div>
+          <div class="drow">
+            <div style="width:50px;border-right:1px solid #ccc;flex-shrink:0"></div>
+            <div class="dc">D1</div><div class="dc">D2</div><div class="dc">D3</div><div class="dc">D4</div><div class="dc">D5</div>
+            <div class="dc">D6</div><div class="dc">D7</div><div class="dc">D8</div><div class="dc">D9</div><div class="dc" style="border-right:none">D10</div>
+          </div>
+        </div>
+      </div>
+      <svg id="sv" style="position:absolute;top:0;left:0;pointer-events:none;z-index:5;overflow:visible"></svg>
+    </div>
+  </div>
+  <div class="legend" id="leg"></div>
+</div>
+
+<script>
+const PRE=50,DW=52,LW=240,PH=27,RH=36;
+
+const PHASES=[
+  {label:"Pré-Requisitos — Responsabilidade NovaTech",bg:"#c55a11"},
+  {label:"Semana 1 — Intent: Análise por Agentes de IA (DB1)",bg:"#1F3864"},
+  {label:"Semana 2 — Discovery Humano (DB1 + NovaTech)",bg:"#2d6a4f"},
+];
+
+const ACTS=[
+  {id:1,ph:0,label:"Provisionamento de acessos (APIs + pasta de rede)",resp:"NovaTech — TI",c:"#c55a11",s:0,e:0},
+  {id:2,ph:0,label:"Disponibilização de chamados históricos (≥ 90 dias)",resp:"NovaTech — Operações",c:"#d47000",s:0,e:0},
+  {id:3,ph:0,label:"Confirmação de agenda de stakeholders (Semana 2)",resp:"NovaTech — Todas as áreas",c:"#ed7d31",s:0,e:0},
+  {id:4,ph:1,label:"Setup de agentes + validação de conectividade",resp:"DB1 — Eng. de IA",c:"#1F3864",s:1,e:1},
+  {id:5,ph:1,label:"Catalogação automática + extração de metadados",resp:"DB1 — Eng. de IA",c:"#1a3560",s:2,e:4},
+  {id:6,ph:1,label:"Classificação temática dos documentos",resp:"DB1 — Eng. de IA",c:"#214278",s:2,e:4},
+  {id:7,ph:1,label:"Detecção de duplicatas e contradições",resp:"DB1 — Eng. de IA",c:"#274f90",s:2,e:4},
+  {id:8,ph:1,label:"Mapeamento de dependências e gaps",resp:"DB1 — Eng. de IA",c:"#2d5ca8",s:2,e:4},
+  {id:9,ph:1,label:"Ranking Pareto + saúde documental",resp:"DB1 — Eng. de IA",c:"#3369bf",s:2,e:4},
+  {id:10,ph:1,label:"★ Revisão interna + Mapa Priorizado v1",resp:"DB1 — Eng.IA + Analista + DM",c:"#2e75b6",s:5,e:5,key:true},
+  {id:11,ph:2,label:"Entrevistas: equipe de atendimento",resp:"DB1 Analista + NovaTech Atendimento",c:"#7030a0",s:6,e:7},
+  {id:12,ph:2,label:"Entrevistas: donos de documentação",resp:"DB1 Analista + NovaTech (Ops/Comp/Com)",c:"#6828a0",s:6,e:7},
+  {id:13,ph:2,label:"Entrevistas: TI NovaTech",resp:"DB1 DM + NovaTech TI",c:"#602499",s:6,e:7},
+  {id:14,ph:2,label:"Síntese interna + preparação do workshop",resp:"DB1 — Analista + DM",c:"#4472c4",s:8,e:8},
+  {id:15,ph:2,label:"★ Workshop de validação com NovaTech",resp:"DB1 DM (facilitador) + NovaTech (todas áreas)",c:"#2e75b6",s:9,e:9,key:true},
+  {id:16,ph:2,label:"★ Relatório de Discovery + Termo de Escopo",resp:"DB1 — Delivery Manager",c:"#5b9bd5",s:10,e:10,key:true},
+];
+
+const DEPS=[{f:3,t:4},{f:4,t:5},{f:9,t:10},{f:10,t:11},{f:13,t:14},{f:14,t:15},{f:15,t:16}];
+
+function bx(s){return s===0?2:PRE+(s-1)*DW+2}
+function bw(s,e){return s===0?PRE-4:(e-s+1)*DW-4}
+
+const g=document.getElementById('g');
+const barEls={};
+let prevPh=-1;
+
+ACTS.forEach(a=>{
+  if(a.ph!==prevPh){
+    const ph=document.createElement('div');
+    ph.className='phase-hdr';
+    ph.style.background=PHASES[a.ph].bg;
+    ph.textContent=PHASES[a.ph].label;
+    g.appendChild(ph);
+    prevPh=a.ph;
+  }
+  const row=document.createElement('div');
+  row.className='row';
+
+  const lbl=document.createElement('div');
+  lbl.className='lbl'+(a.key?' key':'');
+  lbl.textContent=a.label;
+  lbl.title=a.label+'\n'+a.resp;
+  row.appendChild(lbl);
+
+  const tl=document.createElement('div');
+  tl.className='tl';
+
+  // grid lines
+  for(let d=0;d<=10;d++){
+    const v=document.createElement('div');
+    v.style.cssText=`position:absolute;top:0;bottom:0;left:${PRE+d*DW}px;width:1px;background:#f0f0f0`;
+    tl.appendChild(v);
+  }
+  const pv=document.createElement('div');
+  pv.style.cssText=`position:absolute;top:0;bottom:0;left:${PRE}px;width:1px;background:#ddd`;
+  tl.appendChild(pv);
+
+  const bar=document.createElement('div');
+  bar.className='bar'+(a.key?' key':'');
+  const bl=bx(a.s), bW=bw(a.s,a.e);
+  bar.style.cssText=`left:${bl}px;width:${bW}px;background:${a.c}`;
+  bar.title=a.resp;
+  if(bW>130) bar.textContent=a.resp.replace('DB1 — ','').replace('NovaTech — ','NovaTech ').slice(0,26);
+  else if(bW>70) bar.textContent=a.resp.split(' ')[0];
+  barEls[a.id]=bar;
+  tl.appendChild(bar);
+  row.appendChild(tl);
+  g.appendChild(row);
+});
+
+// SVG dependency arrows
+const sv=document.getElementById('sv');
+sv.innerHTML=`<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><polygon points="0 0,7 3,0 6" fill="#d94f00" opacity=".85"/></marker></defs>`;
+
+requestAnimationFrame(()=>{
+  sv.setAttribute('width',g.offsetWidth);
+  sv.setAttribute('height',g.offsetHeight);
+
+  const gR=g.getBoundingClientRect();
+  const actById={};
+  ACTS.forEach(a=>actById[a.id]=a);
+
+  DEPS.forEach(dep=>{
+    const fb=barEls[dep.f], tb=barEls[dep.t];
+    if(!fb||!tb)return;
+    const fr=fb.getBoundingClientRect(), tr=tb.getBoundingClientRect();
+    const fx=fr.right-gR.left, fy=fr.top+fr.height/2-gR.top;
+    const tx=tr.left-gR.left,   ty=tr.top+tr.height/2-gR.top;
+    const mx=fx+2;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${fx} ${fy} L${mx} ${fy} L${mx} ${ty} L${tx-1} ${ty}`);
+    p.setAttribute('fill','none');
+    p.setAttribute('stroke','#d94f00');
+    p.setAttribute('stroke-width','1.5');
+    p.setAttribute('stroke-dasharray','4,2');
+    p.setAttribute('marker-end','url(#ar)');
+    p.setAttribute('opacity','.72');
+    sv.appendChild(p);
+  });
+});
+
+// Legend
+const LEG=[
+  {c:'#1F3864',l:'DB1 — Eng. de IA'},
+  {c:'#2e75b6',l:'DB1 — Equipe múltipla'},
+  {c:'#4472c4',l:'DB1 — Analista + DM'},
+  {c:'#7030a0',l:'DB1 + NovaTech (entrevistas)'},
+  {c:'#c55a11',l:'NovaTech — TI'},
+  {c:'#d47000',l:'NovaTech — Operações'},
+  {c:'#ed7d31',l:'NovaTech — Todas as áreas'},
+];
+const leg=document.getElementById('leg');
+LEG.forEach(({c,l})=>{
+  const d=document.createElement('div');
+  d.className='li';
+  d.innerHTML=`<div class="lc" style="background:${c}"></div><span>${l}</span>`;
+  leg.appendChild(d);
+});
+const da=document.createElement('div');
+da.className='li';
+da.innerHTML=`<div class="lc" style="background:none;border:1.5px dashed #d94f00;border-radius:0"></div><span>Dependência (caminho crítico)</span>`;
+leg.appendChild(da);
+</script>
